@@ -49,7 +49,7 @@ const AdminLogin = () => {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             className="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-2xl py-3.5 px-5 text-[#1a1a1a] placeholder-[#94a3b8] focus:outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed]/20 transition-all"
-                            placeholder="admin@example.com"
+                            placeholder="admin@thepotentia.com"
                             required
                         />
                     </div>

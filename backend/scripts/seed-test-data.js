@@ -9,7 +9,7 @@ async function seedTestData() {
     // Check environment variables
     const requiredVars = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
     const missingVars = requiredVars.filter(varName => !process.env[varName]);
-    
+
     if (missingVars.length > 0) {
         console.error('❌ Missing required environment variables:', missingVars.join(', '));
         console.error('Please create a .env file in the backend directory.\n');
@@ -33,8 +33,8 @@ async function seedTestData() {
         // Seed Admin Accounts
         const adminAccounts = [
             {
-                email: 'admin@example.com',
-                password: 'admin123',
+                email: 'admin@thepotentia.com',
+                password: 'admin@123',
                 firstname: 'System',
                 lastname: 'Admin',
                 company_title: 'DigiReady Corp',
@@ -61,7 +61,7 @@ async function seedTestData() {
 
                 // Check if admin already exists
                 const [rows] = await connection.execute(
-                    'SELECT * FROM companies WHERE email = ?', 
+                    'SELECT * FROM companies WHERE email = ?',
                     [admin.email]
                 );
 
@@ -110,7 +110,7 @@ async function seedTestData() {
         // Seed Test Participant Account
         if (adminCompanyId) {
             console.log('\n👤 Creating/updating test participant account...\n');
-            
+
             const participant = {
                 email: 'participant@example.com',
                 password: 'participant123',
@@ -172,21 +172,21 @@ async function seedTestData() {
         console.log('\n' + '='.repeat(60));
         console.log('📋 TEST CREDENTIALS');
         console.log('='.repeat(60));
-        
+
         console.log('\n🔐 ADMIN ACCOUNTS (Company Login):');
         adminAccounts.forEach(admin => {
             console.log(`\n   Email:    ${admin.email}`);
             console.log(`   Password: ${admin.password}`);
             console.log(`   Company:  ${admin.company_title}`);
         });
-        
+
         if (adminCompanyId) {
             console.log('\n👤 PARTICIPANT ACCOUNT:');
             console.log(`\n   Email:    participant@example.com`);
             console.log(`   Password: participant123`);
             console.log(`   Name:     John Doe`);
         }
-        
+
         console.log('\n' + '='.repeat(60));
         console.log('💡 Admin Login: POST /api/auth/login');
         console.log('💡 Participant Login: POST /api/auth/participant-login');
@@ -194,7 +194,7 @@ async function seedTestData() {
 
     } catch (error) {
         console.error('\n❌ Error seeding test data:', error.message);
-        
+
         if (error.code === 'ER_ACCESS_DENIED_ERROR') {
             console.error('💡 Hint: Check your DB_USER and DB_PASSWORD in backend/.env');
         } else if (error.code === 'ER_BAD_DB_ERROR') {
@@ -206,7 +206,7 @@ async function seedTestData() {
             console.error('💡 Hint: Tables do not exist.');
             console.error('   Run: node scripts/init-db.js to create tables.');
         }
-        
+
         process.exit(1);
     } finally {
         if (connection) {

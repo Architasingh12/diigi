@@ -6,3 +6,11 @@
 [2026-01-13T01:03:16.250Z] Body: {"firstname":"priya","lastname":"singh","company_title":"Founder","email":"priyay89@gmail.com","phone":"4515610351","country_code":"+91","password":"priya123","license_qty":10,"expiry_date":"2026-01-23","status":true}
 [2026-01-13T01:03:16.437Z] Attempting to create company with expiry: 2026-01-23
 [2026-01-13T01:03:16.469Z] Success: Company created with ID 3
+[2026-01-24T08:03:27.756Z] --- Create Company Request ---
+[2026-01-24T08:03:27.766Z] Body: {"firstname":"Muktesh","lastname":"bhavsar","company_title":"nuclear infotech private limied","email":"mukteshbhavsar@gmail.com","phone":"9875613484","country_code":"+91","password":"engineer","license_qty":10,"expiry_date":"2026-01-08","status":true}
+[2026-01-24T08:03:28.438Z] Attempting to create company with expiry: 2026-01-08
+[2026-01-24T08:03:28.665Z] Success: Company created with ID 5
+[2026-01-27T04:50:25.799Z] --- Create Company Request ---
+[2026-01-27T04:50:25.802Z] Body: {"firstname":"Archita","lastname":"si","company_title":"DigiReady Corp","email":"demo@admin.com","phone":"87984549874","country_code":"+91","password":"archita","license_qty":"9","expiry_date":"2026-01-16","status":true}
+[2026-01-27T04:50:26.034Z] Attempting to create company with expiry: 2026-01-16
+[2026-01-27T04:50:26.126Z] Success: Company created with ID 5

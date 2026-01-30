@@ -8,9 +8,15 @@ const {
   getParticipantResults,
   getDetailedResult,
   getAllResults,
-  startSession
+  startSession,
+  checkAssessmentStatus   // 👈 1️⃣ ADD THIS
 } = require('../controllers/assessmentController');
 
+/* ===================== NEW ROUTE ===================== */
+// 👇 participant login ke baad check karega
+router.get('/status', authMiddleware, checkAssessmentStatus);
+
+/* ===================== EXISTING ROUTES ===================== */
 router.get('/', authMiddleware, getAllResults);
 router.post('/save', authMiddleware, saveResults);
 router.post('/session/start', authMiddleware, startSession);

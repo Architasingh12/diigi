@@ -25,6 +25,12 @@ const Assessment = {
         const sql = 'SELECT * FROM assessments ORDER BY created_at DESC';
         const [rows] = await db.execute(sql);
         return rows;
+    },
+
+    hasCompletedAssessment: async (participantId) => {
+        const sql = 'SELECT COUNT(*) as count FROM assessments WHERE participant_id = ?';
+        const [rows] = await db.execute(sql, [participantId]);
+        return rows[0].count > 0;
     }
 };
 

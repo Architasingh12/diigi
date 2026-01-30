@@ -192,7 +192,7 @@ const Assessment = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                             >
-                                <ResultsDisplay results={results} />
+                                <ResultsDisplay results={results} participantName={user?.name} />
                             </motion.div>
                         )}
                     </AnimatePresence>

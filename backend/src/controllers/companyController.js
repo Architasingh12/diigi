@@ -27,9 +27,16 @@ const getCompanies = async (req, res) => {
 const createCompany = async (req, res) => {
     try {
         log("--- Create Company Request ---");
-        log(`Body: ${JSON.stringify(req.body)}`);
+        const body = req.body || {};
+        log(`Body: ${JSON.stringify(body)}`);
 
-        const { firstname, lastname, company_title, email, password, license_qty, expiry_date, phone, country_code, status } = req.body;
+        const { firstname, lastname, company_title, email, password, license_qty, expiry_date, phone, country_code, status } = body;
+
+        // Validation
+        if (!firstname || !lastname || !company_title || !email || !password) {
+            log(`Error: Missing required fields`);
+            return res.status(400).json({ message: 'Missing required fields: First Name, Last Name, Company Title, Email, Password' });
+        }
 
         const existing = await Company.findByEmail(email);
         if (existing) {
@@ -67,7 +74,7 @@ const createCompany = async (req, res) => {
 const updateCompany = async (req, res) => {
     try {
         const { id } = req.params;
-        const data = req.body;
+        const data = req.body || {};
 
         if (data.phone && data.country_code) {
             data.phone = `${data.country_code} ${data.phone}`;

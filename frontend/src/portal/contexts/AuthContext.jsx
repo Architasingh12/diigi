@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const API_URL = 'http://localhost:5000/api/auth';
+    const API_URL = 'https://backend.digiready.thepotentia.com/api/auth';
 
     useEffect(() => {
         const checkAuth = async () => {

@@ -9,7 +9,7 @@ async function seedAdmin() {
     // Check environment variables
     const requiredVars = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
     const missingVars = requiredVars.filter(varName => !process.env[varName]);
-    
+
     if (missingVars.length > 0) {
         console.error('❌ Missing required environment variables:', missingVars.join(', '));
         console.error('Please create a .env file in the backend directory.\n');
@@ -33,8 +33,8 @@ async function seedAdmin() {
         // Test admin credentials
         const adminAccounts = [
             {
-                email: 'admin@example.com',
-                password: 'admin123',
+                email: 'admin@thepotentia.com',
+                password: 'admin@123',
                 firstname: 'System',
                 lastname: 'Admin',
                 company_title: 'DigiReady Corp',
@@ -60,7 +60,7 @@ async function seedAdmin() {
 
                 // Check if admin already exists
                 const [rows] = await connection.execute(
-                    'SELECT * FROM companies WHERE email = ?', 
+                    'SELECT * FROM companies WHERE email = ?',
                     [admin.email]
                 );
 
@@ -110,7 +110,7 @@ async function seedAdmin() {
 
     } catch (error) {
         console.error('\n❌ Error seeding admin:', error.message);
-        
+
         if (error.code === 'ER_ACCESS_DENIED_ERROR') {
             console.error('💡 Hint: Check your DB_USER and DB_PASSWORD in backend/.env');
         } else if (error.code === 'ER_BAD_DB_ERROR') {
@@ -122,7 +122,7 @@ async function seedAdmin() {
             console.error('💡 Hint: Companies table does not exist.');
             console.error('   Run: node scripts/init-db.js to create tables.');
         }
-        
+
         process.exit(1);
     } finally {
         if (connection) {

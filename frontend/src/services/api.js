@@ -34,7 +34,7 @@ export const startSession = async (data) => {
   return response.data;
 };
 
-// baaki sab same
+// baaki sab
 export const getCaselet = async (sessionId) =>
   (await api.get(`/session/${sessionId}/caselet`)).data;
 

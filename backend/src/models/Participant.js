@@ -42,6 +42,27 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
         return rows[0];
     },
 
+    update: async (id, data) => {
+        const {
+            firstname, lastname, email, designation,
+            level, section, industry, geography, company,
+            function_area, division
+        } = data;
+
+        const sql = `UPDATE participants SET 
+            firstname = ?, lastname = ?, email = ?, designation = ?, 
+            level = ?, section = ?, industry = ?, geography = ?, 
+            company = ?, \`function\` = ?, \`division\` = ? 
+            WHERE participant_id = ?`;
+
+        const [result] = await db.execute(sql, [
+            firstname, lastname, email, designation,
+            level, section, industry, geography,
+            company, function_area, division, id
+        ]);
+        return result.affectedRows > 0;
+    },
+
     delete: async (id) => {
         const sql = 'DELETE FROM participants WHERE participant_id = ?';
         const [result] = await db.execute(sql, [id]);

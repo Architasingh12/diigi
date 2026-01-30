@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const Company = require('../models/Company');
 const Participant = require('../models/Participant');
+const Assessment = require('../models/Assessment');
 
 const register = async (req, res) => {
     try {
@@ -81,6 +82,12 @@ const participantLogin = async (req, res) => {
 
         if (participant.status === 0) {
             return res.status(403).json({ message: 'Account is inactive' });
+        }
+
+        // Check if participant has already completed an assessment
+        const hasCompleted = await Assessment.hasCompletedAssessment(participant.participant_id);
+        if (hasCompleted) {
+            return res.status(403).json({ message: 'You have already completed this assessment. Multiple attempts are not allowed.' });
         }
 
         const token = jwt.sign(

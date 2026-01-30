@@ -1,6 +1,30 @@
 const Assessment = require('../models/Assessment');
 const Competency = require('../models/Competency');
 
+/* ===================== CHECK ASSESSMENT STATUS ===================== */
+const checkAssessmentStatus = async (req, res) => {
+    try {
+        const participant_id = req.user?.id;
+
+        if (!participant_id) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
+
+        const existing = await Assessment.findByParticipantId(participant_id);
+
+        if (existing && existing.length > 0) {
+            return res.json({
+                completed: true,
+                message: 'You have already completed this assessment. Multiple attempts are not allowed.'
+            });
+        }
+
+        res.json({ completed: false });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 /* ===================== START SESSION ===================== */
 const startSession = async (req, res) => {
     try {
@@ -9,6 +33,14 @@ const startSession = async (req, res) => {
 
         if (!participant_id) {
             return res.status(401).json({ message: 'Unauthorized' });
+        }
+
+        // 🚫 BLOCK MULTIPLE ATTEMPTS
+        const existing = await Assessment.findByParticipantId(participant_id);
+        if (existing && existing.length > 0) {
+            return res.status(403).json({
+                message: 'You have already completed this assessment. Multiple attempts are not allowed.'
+            });
         }
 
         if (!duration) {
@@ -31,6 +63,14 @@ const startSession = async (req, res) => {
 const saveResults = async (req, res) => {
     try {
         const { participant_id, session_id, section, results } = req.body;
+
+        // 🔒 EXTRA SAFETY (DOUBLE CHECK)
+        const existing = await Assessment.findByParticipantId(participant_id);
+        if (existing && existing.length > 0) {
+            return res.status(403).json({
+                message: 'Assessment already submitted. Multiple attempts are not allowed.'
+            });
+        }
 
         const overall_score = results.digital_adaptability.score;
         const confidence = results.confidence * 100;
@@ -119,6 +159,7 @@ const getAllResults = async (req, res) => {
 
 /* ===================== EXPORTS ===================== */
 module.exports = {
+    checkAssessmentStatus,   // 👈 NEW
     startSession,
     saveResults,
     getParticipantResults,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { portalServices } from '../services/portalApi';
@@ -57,7 +57,7 @@ const COUNTRY_CODES = [
     { code: "+213", name: "Algeria", flag: "🇩Z" },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
-const AddCompanyModal = ({ isOpen, onClose, onAdded }) => {
+const AddCompanyModal = ({ isOpen, onClose, onAdded, company }) => {
     const [formData, setFormData] = useState({
         firstname: '',
         lastname: '',
@@ -75,6 +75,46 @@ const AddCompanyModal = ({ isOpen, onClose, onAdded }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
+    const isEditMode = !!company;
+
+    // Update form data when company prop changes or modal opens
+    useEffect(() => {
+        if (isOpen) {
+            if (company) {
+                // Edit mode - populate form with company data
+                const expiryDate = company.license_expiry 
+                    ? new Date(company.license_expiry).toISOString().split('T')[0]
+                    : '';
+                setFormData({
+                    firstname: company.firstname || '',
+                    lastname: company.lastname || '',
+                    company_title: company.company_title || '',
+                    email: company.email || '',
+                    phone: company.phone || '',
+                    country_code: company.country_code || '+91',
+                    password: '', // Don't populate password
+                    license_qty: company.license_qty || 10,
+                    expiry_date: expiryDate,
+                    status: company.status !== undefined ? company.status : true
+                });
+            } else {
+                // Add mode - reset form
+                setFormData({
+                    firstname: '',
+                    lastname: '',
+                    company_title: '',
+                    email: '',
+                    phone: '',
+                    country_code: '+91',
+                    password: '',
+                    license_qty: 10,
+                    expiry_date: '',
+                    status: true
+                });
+            }
+        }
+    }, [isOpen, company]);
+
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
         setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
@@ -85,7 +125,18 @@ const AddCompanyModal = ({ isOpen, onClose, onAdded }) => {
         setLoading(true);
         setError('');
         try {
-            await portalServices.createCompany(formData);
+            if (isEditMode) {
+                // Update existing company
+                const updateData = { ...formData };
+                // Only include password if it's been changed
+                if (!updateData.password) {
+                    delete updateData.password;
+                }
+                await portalServices.updateCompany(company.company_id, updateData);
+            } else {
+                // Create new company
+                await portalServices.createCompany(formData);
+            }
             onAdded && onAdded();
             onClose();
             setFormData({
@@ -94,7 +145,7 @@ const AddCompanyModal = ({ isOpen, onClose, onAdded }) => {
                 license_qty: 10, expiry_date: '', status: true
             });
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to create company');
+            setError(err.response?.data?.message || `Failed to ${isEditMode ? 'update' : 'create'} company`);
         } finally {
             setLoading(false);
         }
@@ -123,7 +174,7 @@ const AddCompanyModal = ({ isOpen, onClose, onAdded }) => {
                 >
                     {/* Header */}
                     <div className="px-10 py-6 border-b border-slate-100 flex justify-between items-center bg-white sticky top-0 z-10">
-                        <h2 className="text-2xl font-extrabold text-slate-800">Add New Company</h2>
+                        <h2 className="text-2xl font-extrabold text-slate-800">{isEditMode ? 'Edit Company' : 'Add New Company'}</h2>
                         <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-all">
                             <X className="w-5 h-5" />
                         </button>
@@ -193,9 +244,17 @@ const AddCompanyModal = ({ isOpen, onClose, onAdded }) => {
 
                             {/* Password */}
                             <div className="space-y-1.5">
-                                <label className="text-sm font-bold text-slate-600 block">Password *</label>
+                                <label className="text-sm font-bold text-slate-600 block">Password {!isEditMode && '*'}</label>
                                 <div className="relative">
-                                    <input type={showPassword ? "text" : "password"} name="password" required value={formData.password} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6366F1] focus:ring-4 focus:ring-indigo-500/5 outline-none text-slate-700 transition-all font-medium placeholder:text-slate-300" placeholder="••••••••" />
+                                    <input 
+                                        type={showPassword ? "text" : "password"} 
+                                        name="password" 
+                                        required={!isEditMode}
+                                        value={formData.password} 
+                                        onChange={handleChange} 
+                                        placeholder={isEditMode ? "Leave blank to keep current password" : "••••••••"}
+                                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6366F1] focus:ring-4 focus:ring-indigo-500/5 outline-none text-slate-700 transition-all font-medium placeholder:text-slate-300" 
+                                    />
                                     <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                     </button>
@@ -229,7 +288,7 @@ const AddCompanyModal = ({ isOpen, onClose, onAdded }) => {
                     {/* Footer */}
                     <div className="px-10 py-6 border-t border-slate-100 bg-white flex flex-row-reverse gap-4 sticky bottom-0 z-10">
                         <button form="add-company-form" type="submit" disabled={loading} className="px-10 py-3.5 rounded-xl font-extrabold text-white bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:shadow-xl hover:shadow-indigo-100 transition-all disabled:opacity-70 text-sm whitespace-nowrap">
-                            {loading ? 'Processing...' : 'Save Company'}
+                            {loading ? 'Processing...' : isEditMode ? 'Update Company' : 'Save Company'}
                         </button>
                         <button type="button" onClick={onClose} className="px-10 py-3.5 rounded-xl font-extrabold text-slate-400 bg-slate-100 hover:bg-slate-200 transition-all text-sm">
                             Cancel
